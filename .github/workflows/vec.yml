@@ -24,11 +24,10 @@ jobs:
         GH_TOKEN: ${{ secrets.ARCHIVE_TOKEN }}
         ARCHIVE_REPO: ${{ secrets.ARCHIVE_REPO }}
       run: bash tools/runner/steps/vec-j1-s4.sh >> "$RUNNER_TEMP/job.log" 2>&1
-    - run: bash tools/runner/steps/vec-j1-s5.sh >> "$RUNNER_TEMP/job.log" 2>&1
     - env:
         GH_TOKEN: ${{ secrets.ARCHIVE_TOKEN }}
         ARCHIVE_REPO: ${{ secrets.ARCHIVE_REPO }}
-      run: bash tools/runner/steps/vec-j1-s6.sh >> "$RUNNER_TEMP/job.log" 2>&1
+      run: bash tools/runner/steps/vec-j1-s5.sh >> "$RUNNER_TEMP/job.log" 2>&1
     - if: always() && hashFiles('tools/common/safe_push.py') != ''
       run: |
         mkdir -p progress/runlogs; f="progress/runlogs/vec-j1.log"
