@@ -1,0 +1,59 @@
+name: mirror
+'on':
+  schedule:
+  - cron: 29 */6 * * *
+  workflow_dispatch:
+    inputs:
+      modes:
+        description: modes
+        required: false
+        default: ''
+permissions:
+  contents: read
+jobs:
+  j1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        n:
+        - 0
+        - 1
+        - 2
+    concurrency:
+      group: mirror-j1-${{ matrix.n }}
+      cancel-in-progress: false
+    steps:
+    - id: x1
+      run: |
+        want="${{ github.event.inputs.modes }}"
+        if [ -z "$want" ] || echo " $want " | grep -q " ${{ matrix.n }} "; then echo "run=yes" >> "$GITHUB_OUTPUT"; else echo "run=no" >> "$GITHUB_OUTPUT"; fi
+    - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      if: steps.x1.outputs.run == 'yes'
+      with:
+        fetch-depth: 1
+        repository: ${{ secrets.ARCHIVE_REPO }}
+        token: ${{ secrets.ARCHIVE_TOKEN }}
+    - if: steps.x1.outputs.run == 'yes'
+      run: echo "V=$(sed -n "$(( ${{ matrix.n }} + 1 ))p" tools/runner/lists/mirror-j1.txt)" >> "$GITHUB_ENV"
+    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      if: steps.x1.outputs.run == 'yes'
+      with:
+        python-version: '3.12'
+    - if: steps.x1.outputs.run == 'yes'
+      run: bash tools/runner/steps/mirror-j1-s5.sh >> "$RUNNER_TEMP/job.log" 2>&1
+    - if: steps.x1.outputs.run == 'yes'
+      run: bash tools/runner/steps/mirror-j1-s6.sh >> "$RUNNER_TEMP/job.log" 2>&1
+    - if: steps.x1.outputs.run == 'yes'
+      env:
+        KEY_A: ${{ secrets.KEY_A }}
+        KEY_B: ${{ secrets.KEY_B }}
+      run: bash tools/runner/steps/mirror-j1-s7.sh >> "$RUNNER_TEMP/job.log" 2>&1
+    - if: always() && hashFiles('tools/common/safe_push.py') != ''
+      run: bash tools/runner/steps/mirror-j1-s8.sh >> "$RUNNER_TEMP/job.log" 2>&1
+    - if: always() && hashFiles('tools/common/safe_push.py') != ''
+      run: |
+        mkdir -p progress/runlogs; f="progress/runlogs/mirror-j1-$V.log"
+        tail -n 3000 "$RUNNER_TEMP/job.log" > "$f" 2>/dev/null || true
+        python3 tools/common/safe_push.py --stream runlog --path progress/runlogs --msg "run log" --max-wait 300 > /dev/null 2>&1 || true
