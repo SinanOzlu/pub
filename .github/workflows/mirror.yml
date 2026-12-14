@@ -47,7 +47,7 @@ jobs:
       run: bash tools/runner/steps/mirror-j1-s6.sh >> "$RUNNER_TEMP/job.log" 2>&1
     - if: steps.x1.outputs.run == 'yes'
       env:
-        KEY_A: ${{ secrets.KEY_A }}
+        KEY_A: ${{ secrets.KEY_A || secrets.OPENALEX_API_KEY }}
         KEY_B: ${{ secrets.KEY_B }}
       run: bash tools/runner/steps/mirror-j1-s7.sh >> "$RUNNER_TEMP/job.log" 2>&1
     - if: always() && hashFiles('tools/common/safe_push.py') != ''

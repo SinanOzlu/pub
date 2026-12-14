@@ -29,7 +29,7 @@ jobs:
     - run: bash tools/runner/steps/catalog-j1-s3.sh >> "$RUNNER_TEMP/job.log" 2>&1
     - id: x4
       env:
-        KEY_A: ${{ secrets.KEY_A }}
+        KEY_A: ${{ secrets.KEY_A || secrets.OPENALEX_API_KEY }}
         P1: ${{ github.event.inputs.max_minutes || '100' }}
       run: bash tools/runner/steps/catalog-j1-s4.sh >> "$RUNNER_TEMP/job.log" 2>&1
     - if: steps.x4.outputs.changed == 'true'
