@@ -37,7 +37,7 @@ jobs:
       run: bash tools/runner/steps/catalog-j1-s5.sh >> "$RUNNER_TEMP/job.log" 2>&1
     - if: steps.x5.outputs.built == 'true'
       env:
-        GH_TOKEN: ${{ github.token }}
+        GH_TOKEN: ${{ secrets.ARCHIVE_TOKEN }}
         ARCHIVE_REPO: ${{ secrets.ARCHIVE_REPO }}
       run: bash tools/runner/steps/catalog-j1-s6.sh >> "$RUNNER_TEMP/job.log" 2>&1
     - if: always()
