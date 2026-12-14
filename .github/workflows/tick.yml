@@ -32,12 +32,43 @@ jobs:
         def due(c, t):
             m, h, dm, mo, dw = c.split()
             return ok(m, t.minute) and ok(h, t.hour) and ok(dm, t.day) and ok(mo, t.month) and ok(dw, t.isoweekday() % 7)
+        def gap(cs):
+            t0 = d.datetime(2026, 1, 5); h = [i for i in range(2880) if any(due(c, t0 + d.timedelta(minutes=i)) for c in cs)]
+            return max([b - a for a, b in zip(h, h[1:])] + [h[0] + 2880 - h[-1]]) if h else None
+        IV = {f: gap(cs) for f, cs in J.items()}
+        def api(path, method="GET"):
+            r = subprocess.run(["gh", "api", "-X", method, path], capture_output=True, text=True)
+            if r.returncode: return None
+            try: return json.loads(r.stdout or "null")
+            except ValueError: return None
         def go(f):
             r = subprocess.run(["gh", "api", "-X", "POST", f"repos/{R}/actions/workflows/{f}/dispatches", "-f", "ref=main"], capture_output=True)
             print(f, "ok" if r.returncode == 0 else "err", flush=True)
+        P = lambda s: d.datetime.fromisoformat(s.replace("Z", "+00:00"))
+        def watch():
+            t = d.datetime.now(d.timezone.utc); a = b = 0
+            head = (api(f"repos/{R}/commits/main") or {}).get("sha")
+            for f in J:
+                rs = (api(f"repos/{R}/actions/workflows/{f}/runs?per_page=15") or {}).get("workflow_runs") or []
+                if any(r["status"] != "completed" for r in rs): continue
+                done = [r for r in rs if r["conclusion"] not in ("cancelled", "skipped")]
+                if done and done[0]["conclusion"] in ("failure", "timed_out") and done[0].get("run_attempt", 1) < 2 \
+                        and (t - P(done[0]["created_at"])).total_seconds() < 86400:
+                    if done[0]["head_sha"] != head: go(f); b += 1
+                    elif api(f"repos/{R}/actions/runs/{done[0]['id']}/rerun-failed-jobs", "POST") is not None: a += 1
+                    continue
+                if done and done[0]["conclusion"] != "success" and (t - P(done[0]["created_at"])).total_seconds() < 60 * (IV.get(f) or 0): continue
+                good = [P(r["created_at"]) for r in rs if r["conclusion"] == "success"]
+                if IV.get(f) and (not good or (t - good[0]).total_seconds() > 120 * IV[f]): go(f); b += 1
+            api(f"repos/{R}/actions/workflows/tick.yml/enable", "PUT")
+            print("watch", a, b, flush=True)
         start = time.time(); now = lambda: d.datetime.now(d.timezone.utc).replace(second=0, microsecond=0)
-        last = now() - d.timedelta(minutes=1)
+        last = now() - d.timedelta(minutes=1); wl = 0
         while time.time() - start < int(os.environ.get("M", "340")) * 60:
+            if time.time() - wl > 3600:
+                wl = time.time()
+                try: watch()
+                except Exception as e: print("watch err", type(e).__name__, flush=True)
             t = now()
             while last < t:
                 last += d.timedelta(minutes=1)
