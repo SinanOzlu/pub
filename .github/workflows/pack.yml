@@ -29,9 +29,6 @@ jobs:
       run: bash tools/runner/steps/pack-j1-s6.sh >> "$RUNNER_TEMP/job.log" 2>&1
     - if: always() && hashFiles('tools/common/safe_push.py') != ''
       run: bash tools/runner/steps/pack-j1-s7.sh >> "$RUNNER_TEMP/job.log" 2>&1
-    - run: bash tools/runner/steps/pack-j1-s8.sh >> "$RUNNER_TEMP/job.log" 2>&1
-      env:
-        P1: ${{ steps.x5.outputs.rc }}
     - if: always() && hashFiles('tools/common/safe_push.py') != ''
       run: |
         mkdir -p progress/runlogs; f="progress/runlogs/pack-j1.log"
