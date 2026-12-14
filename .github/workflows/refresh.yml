@@ -47,6 +47,7 @@ jobs:
         KEY_A: ${{ secrets.KEY_A || secrets.OPENALEX_API_KEY }}
         KEY_C: ${{ secrets.KEY_C }}
         GH_TOKEN: ${{ secrets.ARCHIVE_TOKEN }}
+        ARCHIVE_REPO: ${{ secrets.ARCHIVE_REPO }}
       run: bash tools/runner/steps/refresh-j1-s6.sh >> "$RUNNER_TEMP/job.log" 2>&1
     - if: always() && steps.x1.outputs.run == 'yes' && hashFiles('tools/common/safe_push.py') != ''
       run: bash tools/runner/steps/refresh-j1-s7.sh >> "$RUNNER_TEMP/job.log" 2>&1
