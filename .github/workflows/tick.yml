@@ -1,0 +1,48 @@
+name: tick
+'on':
+  schedule:
+  - cron: '*/30 * * * *'
+  workflow_dispatch: null
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: tick
+  cancel-in-progress: false
+jobs:
+  j1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+    - env:
+        J: '{"sync.yml": ["41 */6 * * *"], "fetch.yml": ["17 */6 * * *"], "mirror.yml": ["29 */6 * * *"], "catalog.yml": ["23 3 * * *"], "reindex.yml": ["17 */2 * * *"], "refresh.yml": ["17 */6 * * *"], "pack.yml": ["41 9 * * *"]}'
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        python3 - <<'EOF'
+        import datetime as d, json, os, subprocess, time
+        J = json.loads(os.environ["J"]); R = os.environ["GITHUB_REPOSITORY"]
+        def ok(f, v):
+            for p in f.split(","):
+                if p == "*" or (p.startswith("*/") and v % int(p[2:]) == 0): return True
+                if "-" in p and not p.startswith("*"):
+                    a, b = map(int, p.split("-"))
+                    if a <= v <= b: return True
+                elif p.isdigit() and int(p) == v: return True
+            return False
+        def due(c, t):
+            m, h, dm, mo, dw = c.split()
+            return ok(m, t.minute) and ok(h, t.hour) and ok(dm, t.day) and ok(mo, t.month) and ok(dw, t.isoweekday() % 7)
+        def go(f):
+            r = subprocess.run(["gh", "api", "-X", "POST", f"repos/{R}/actions/workflows/{f}/dispatches", "-f", "ref=main"], capture_output=True)
+            print(f, "ok" if r.returncode == 0 else "err", flush=True)
+        start = time.time(); now = lambda: d.datetime.now(d.timezone.utc).replace(second=0, microsecond=0)
+        last = now() - d.timedelta(minutes=1)
+        while time.time() - start < int(os.environ.get("M", "340")) * 60:
+            t = now()
+            while last < t:
+                last += d.timedelta(minutes=1)
+                for f, cs in J.items():
+                    if any(due(c, last) for c in cs): go(f)
+            time.sleep(20)
+        go("tick.yml")
+        EOF

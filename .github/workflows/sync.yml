@@ -1,7 +1,5 @@
 name: sync
 'on':
-  schedule:
-  - cron: 41 */6 * * *
   workflow_dispatch:
     inputs:
       parts:

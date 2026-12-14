@@ -1,7 +1,5 @@
 name: mirror
 'on':
-  schedule:
-  - cron: 29 */6 * * *
   workflow_dispatch:
     inputs:
       modes:
