@@ -15,7 +15,7 @@ jobs:
     timeout-minutes: 355
     steps:
     - env:
-        J: '{"sync.yml": ["41 */6 * * *"], "fetch.yml": ["17 */6 * * *"], "mirror.yml": ["29 */6 * * *"], "catalog.yml": ["23 3 * * *"], "reindex.yml": ["17 */2 * * *"], "refresh.yml": ["17 */6 * * *"], "pack.yml": ["41 9 * * *"], "vec.yml": ["5 12 * * *"], "audit.yml": ["7 */6 * * *"]}'
+        J: '{"sync.yml": ["41 */6 * * *"], "fetch.yml": ["17 */6 * * *"], "mirror.yml": ["29 */6 * * *"], "catalog.yml": ["23 3 * * *"], "reindex.yml": ["17 */2 * * *"], "refresh.yml": ["17 */6 * * *"], "pack.yml": ["41 9 * * *"], "vec.yml": ["5 12 * * *"], "audit.yml": ["7 */6 * * *"], "seal.yml": []}'
         GH_TOKEN: ${{ github.token }}
       run: |
         python3 - <<'EOF'
