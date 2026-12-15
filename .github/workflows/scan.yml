@@ -1,0 +1,36 @@
+name: scan
+'on':
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: scan
+  cancel-in-progress: false
+jobs:
+  j1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+    - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      with:
+        fetch-depth: 1
+        repository: ${{ secrets.ARCHIVE_REPO }}
+        token: ${{ secrets.ARCHIVE_TOKEN }}
+    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      with:
+        python-version: '3.12'
+    - env:
+        GH_TOKEN: ${{ secrets.ARCHIVE_TOKEN }}
+        KEY_A: ${{ secrets.KEY_A || secrets.OPENALEX_API_KEY }}
+      run: bash tools/runner/steps/scan-j1-s3.sh >> "$RUNNER_TEMP/job.log" 2>&1
+    - env:
+        GH_TOKEN: ${{ secrets.ARCHIVE_TOKEN }}
+        ARCHIVE_REPO: ${{ secrets.ARCHIVE_REPO }}
+      run: bash tools/runner/steps/scan-j1-s4.sh >> "$RUNNER_TEMP/job.log" 2>&1
+    - if: always() && hashFiles('tools/common/safe_push.py') != ''
+      run: bash tools/runner/steps/scan-j1-s5.sh >> "$RUNNER_TEMP/job.log" 2>&1
+    - if: always() && hashFiles('tools/common/safe_push.py') != ''
+      run: |
+        mkdir -p progress/runlogs; f="progress/runlogs/scan-j1.log"
+        tail -n 3000 "$RUNNER_TEMP/job.log" > "$f" 2>/dev/null || true
+        python3 tools/common/safe_push.py --stream runlog --path progress/runlogs --msg "run log" --max-wait 300 > /dev/null 2>&1 || true
