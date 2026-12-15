@@ -64,6 +64,16 @@ jobs:
             print("watch", a, b, flush=True)
         start = time.time(); now = lambda: d.datetime.now(d.timezone.utc).replace(second=0, microsecond=0)
         last = now() - d.timedelta(minutes=1); wl = 0
+        def catch_up(t):
+            # a gap between two ticks skips the jobs due in it (sort missed 07:07 on Dec 15): start any job that was
+            # due in the last 3 hours and has no run since it was due
+            for f, cs in J.items():
+                dues = [t - d.timedelta(minutes=i) for i in range(1, 181) if any(due(c, t - d.timedelta(minutes=i)) for c in cs)]
+                if not dues: continue
+                rs = (api(f"repos/{R}/actions/workflows/{f}/runs?per_page=1") or {}).get("workflow_runs") or []
+                if not rs or P(rs[0]["created_at"]) < dues[0]: go(f)
+        try: catch_up(now())
+        except Exception as e: print("catch up err", type(e).__name__, flush=True)
         while time.time() - start < int(os.environ.get("M", "340")) * 60:
             if time.time() - wl > 3600:
                 wl = time.time()
