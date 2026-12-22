@@ -30,6 +30,7 @@ jobs:
         KEY_C: ${{ secrets.KEY_C }}
         KEY_E: ${{ secrets.KEY_E }}
         KEY_F: ${{ secrets.KEY_F }}
+        KEY_B: ${{ secrets.KEY_B }}
         ARCHIVE_REPO: ${{ secrets.ARCHIVE_REPO }}
       run: bash tools/runner/steps/wide-j1-s3.sh >> "$RUNNER_TEMP/job.log" 2>&1
     - if: always() && hashFiles('tools/common/safe_push.py') != ''
