@@ -25,7 +25,10 @@ jobs:
         GH_TOKEN: ${{ secrets.ARCHIVE_TOKEN }}
         ARCHIVE_REPO: ${{ secrets.ARCHIVE_REPO }}
       run: bash tools/runner/steps/pack-j1-s5.sh >> "$RUNNER_TEMP/job.log" 2>&1
-    - run: bash tools/runner/steps/pack-j1-s6.sh >> "$RUNNER_TEMP/job.log" 2>&1
+    - env:
+        GH_TOKEN: ${{ secrets.ARCHIVE_TOKEN }}
+        ARCHIVE_REPO: ${{ secrets.ARCHIVE_REPO }}
+      run: bash tools/runner/steps/pack-j1-s6.sh >> "$RUNNER_TEMP/job.log" 2>&1
     - id: x7
       run: bash tools/runner/steps/pack-j1-s7.sh >> "$RUNNER_TEMP/job.log" 2>&1
     - env:
