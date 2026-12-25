@@ -25,6 +25,7 @@ jobs:
         python-version: '3.12'
     - env:
         GH_TOKEN: ${{ secrets.ARCHIVE_TOKEN }}
+        KEY_A: ${{ secrets.KEY_A || secrets.OPENALEX_API_KEY }}
         ARCHIVE_REPO: ${{ secrets.ARCHIVE_REPO }}
       run: bash tools/runner/steps/patch-j1-s3.sh >> "$RUNNER_TEMP/job.log" 2>&1
     - if: always() && hashFiles('tools/common/safe_push.py') != ''
