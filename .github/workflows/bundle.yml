@@ -23,7 +23,7 @@ jobs:
     - run: bash tools/runner/steps/bundle-j1-s4.sh >> "$RUNNER_TEMP/job.log" 2>&1
     - env:
         GH_TOKEN: ${{ secrets.ARCHIVE_TOKEN }}
-        ARCHIVE_REPO: ${{ github.repository }}
+        ARCHIVE_REPO: ${{ secrets.ARCHIVE_REPO }}
       run: bash tools/runner/steps/bundle-j1-s5.sh >> "$RUNNER_TEMP/job.log" 2>&1
     - if: always() && hashFiles('tools/common/safe_push.py') != ''
       run: |
