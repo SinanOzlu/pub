@@ -28,6 +28,7 @@ jobs:
     - env:
         GH_TOKEN: ${{ secrets.ARCHIVE_TOKEN }}
         KEY_B: ${{ secrets.KEY_B }}
+        KEY_A: ${{ secrets.KEY_A || secrets.OPENALEX_API_KEY }}
         ARCHIVE_REPO: ${{ secrets.ARCHIVE_REPO }}
       run: bash tools/runner/steps/line-j1-s3.sh >> "$RUNNER_TEMP/job.log" 2>&1
     - if: always() && hashFiles('tools/common/safe_push.py') != ''
